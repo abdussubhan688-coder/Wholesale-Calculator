@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b32">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Wholesale Calculator</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:#17231f;background:#f3f6f4}
+*{box-sizing:border-box}body{margin:0;padding:16px;max-width:540px;margin:auto}
+header{background:#123b32;color:white;padding:20px;border-radius:18px;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 5px}header p{margin:0;opacity:.85;font-size:13px}
+.card{background:white;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 12px #183c2b12}
+label{display:block;font-size:14px;font-weight:650;margin:12px 0 6px}
+input{width:100%;font-size:18px;padding:13px;border:1px solid #cbd7d0;border-radius:10px;background:#fff}
+.result{background:#eaf5ef;border-radius:14px;padding:15px;margin-top:14px}
+.profit{font-size:29px;font-weight:800;color:#087443}
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #dce8e0;font-size:14px}
+button{border:0;border-radius:11px;padding:12px 14px;font-size:14px;font-weight:700;background:#123b32;color:white;margin-top:10px}
+button.secondary{background:#e8eeea;color:#19352a}
+button.danger{background:#fff0ef;color:#a32620}
+.history-item{border-top:1px solid #e4ebe6;padding:10px 0;font-size:13px}
+small{color:#64736b;line-height:1.5;display:block;margin-top:12px}
+</style>
+</head>
+<body>
+<header><h1>Wholesale Calculator</h1><p>পাইকারি ব্যবসার ক্রয়, বিক্রয় ও লাভ-লোকসানের হিসাব</p></header>
+<section class="card">
+<label for="buy">প্রতি পিস ক্রয়মূল্য (AED)</label><input id="buy" type="number" min="0" step="0.01" value="20">
+<label for="qty">অর্ডারের পরিমাণ (৫–১০০০ পিস)</label><input id="qty" type="number" min="5" max="1000" step="1" value="40">
+<label for="sell">প্রতি পিস বিক্রয়মূল্য (AED)</label><input id="sell" type="number" min="0" step="0.01" value="25">
+<label for="costs">অন্যান্য মোট খরচ (AED)</label><input id="costs" type="number" min="0" step="0.01" value="0">
+<div class="result">
+<div style="font-size:13px;color:#456254">নিট লাভ / ক্ষতি</div><div class="profit" id="net">AED 200.00</div>
+<div class="line"><span>মোট ক্রয়মূল্য</span><b id="totalBuy">800.00</b></div>
+<div class="line"><span>মোট বিক্রয়</span><b id="totalSell">1,000.00</b></div>
+<div class="line"><span>অন্যান্য খরচ</span><b id="totalCosts">0.00</b></div>
+<div class="line"><span>প্রতি পিস নিট লাভ</span><b id="perPiece">5.00</b></div>
+<div class="line"><span>নিট প্রফিট মার্জিন</span><b id="margin">20.00%</b></div>
+</div>
+<button id="save">এই হিসাব সংরক্ষণ করুন</button>
+<button class="secondary" id="reset">নতুন হিসাব</button>
+<small>অর্ডার ৫ থেকে ১০০০ পিসের মধ্যে দিন। হিসাব AED-এ। VAT বা অন্যান্য খরচ থাকলে অন্যান্য খরচে যোগ করুন।</small>
+</section>
+<section class="card">
+<h3 style="margin:0 0 8px">আগের হিসাব</h3><div id="history"><small>এখনো কোনো হিসাব সংরক্ষণ করা হয়নি।</small></div>
+<button class="danger" id="clear">সব হিসাব মুছুন</button>
+</section>
+<script>
+const ids=['buy','qty','sell','costs']; const el=id=>document.getElementById(id);
+const num=id=>Math.max(0,Number(el(id).value)||0);
+const fmt=x=>x.toLocaleString('en-AE',{minimumFractionDigits:2,maximumFractionDigits:2});
+function calc(){
+ let b=num('buy'),q=num('qty'),s=num('sell'),c=num('costs');
+ let tb=b*q,ts=s*q,n=ts-tb-c;
+ el('net').textContent=(n<0?'-':'')+'AED '+fmt(Math.abs(n));el('net').style.color=n<0?'#b42318':'#087443';
+ el('totalBuy').textContent=fmt(tb);el('totalSell').textContent=fmt(ts);el('totalCosts').textContent=fmt(c);
+ el('perPiece').textContent=fmt(q?n/q:0);el('margin').textContent=fmt(ts?n/ts*100:0)+'%';
+}
+ids.forEach(id=>el(id).addEventListener('input',calc));
+el('qty').addEventListener('change',()=>{let q=Number(el('qty').value);if(q<5)el('qty').value=5;if(q>1000)el('qty').value=1000;calc()});
+el('reset').onclick=()=>{el('buy').value=20;el('qty').value=40;el('sell').value=25;el('costs').value=0;calc()};
+function readHistory(){try{return JSON.parse(localStorage.getItem('wholesaleHistory')||'[]')}catch(e){return []}}
+function renderHistory(){
+ let h=readHistory(),box=el('history');box.innerHTML='';
+ if(!h.length){box.innerHTML='<small>এখনো কোনো হিসাব সংরক্ষণ করা হয়নি।</small>';return}
+ h.slice().reverse().forEach((x,i)=>{let d=document.createElement('div');d.className='history-item';d.textContent=`${x.date} — ${x.qty} পিস | ক্রয় ${x.buy} | বিক্রয় ${x.sell} | লাভ ${x.profit} AED`;box.appendChild(d)})
+}
+el('save').onclick=()=>{
+ let q=num('qty');if(q<5||q>1000){alert('অর্ডার ৫ থেকে ১০০০ পিসের মধ্যে দিন।');return}
+ let x={date:new Date().toLocaleString(),buy:fmt(num('buy')),qty:q,sell:fmt(num('sell')),profit:fmt(num('sell')*q-num('buy')*q-num('costs'))};
+ let h=readHistory();h.push(x);localStorage.setItem('wholesaleHistory',JSON.stringify(h));renderHistory();alert('হিসাব সংরক্ষণ হয়েছে।');
+};
+el('clear').onclick=()=>{if(confirm('সব সংরক্ষিত হিসাব মুছবেন?')){localStorage.removeItem('wholesaleHistory');renderHistory()}};
+renderHistory();calc();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js');
+</script>
+</body></html>

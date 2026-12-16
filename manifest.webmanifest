@@ -1,0 +1,9 @@
+{
+  "name": "Wholesale Calculator",
+  "short_name": "Wholesale",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6f4",
+  "theme_color": "#123b32",
+  "description": "Wholesale profit calculator for AED"
+}
